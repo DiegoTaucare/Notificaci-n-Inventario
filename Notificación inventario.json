@@ -1,0 +1,236 @@
+{
+  "name": "Notificación inventario",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "Problematica - stock de inventario \ntrigger \nleer datos \ndecidir \npreparar el mensaje \nenviar por mail\n\nmanual trigger \ngoogle sheets\nIF (TRUEO FALSE)\nedit field \ngmail \nsummarise",
+        "height": 288
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -368,
+        -112
+      ],
+      "typeVersion": 1,
+      "id": "97d17cb7-ba16-4a05-87bb-3b851003bece",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "5c059568-95d7-439a-a245-3b3ea1f398a9",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1HRHhzJv0YG1J_MIgkWN1DhkKBTNKageZfw7TAJ9VTBU",
+          "mode": "list",
+          "cachedResultName": "Hoja de cálculo sin título",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1HRHhzJv0YG1J_MIgkWN1DhkKBTNKageZfw7TAJ9VTBU/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Hoja 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1HRHhzJv0YG1J_MIgkWN1DhkKBTNKageZfw7TAJ9VTBU/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        208,
+        0
+      ],
+      "id": "d22e6d68-571f-4a51-a67f-4f8dc92cd5bb",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "niINXeGvxa2isIae",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "bfed4e22-bcce-454d-a907-b1589a1f6daf",
+              "leftValue": "={{ $json.Stock }}",
+              "rightValue": "={{ $json['Mínimo'] }}",
+              "operator": {
+                "type": "number",
+                "operation": "lt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        416,
+        0
+      ],
+      "id": "233970ce-6f7d-4993-ac9a-e07811192e1b",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a12f8ffa-4bc4-43ad-8bc8-fff27f3e72e1",
+              "name": "stocks ",
+              "value": "=los siguientes productos tienen stock bajo: {{ $json.Producto }} stock: {{ $json.Stock }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        624,
+        -96
+      ],
+      "id": "d9244e87-4a24-4553-9141-fbe33f569457",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "sendTo": "diegotaucasubso@gmail.com",
+        "subject": "Baja stock de productos ",
+        "message": "={{ $json.concatenated_stocks_ }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        992,
+        -96
+      ],
+      "id": "de8dd2a9-95e6-43b1-ae0b-1dd795e58dc1",
+      "name": "Send a message",
+      "webhookId": "3392bf7c-1edd-41f4-b9e3-23d1c23333f0",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "9qKOCf9jMmCquqnv",
+          "name": "Gmail account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldsToSummarize": {
+          "values": [
+            {
+              "aggregation": "concatenate",
+              "field": "stocks ",
+              "separateBy": "other",
+              "customSeparator": "<br>"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.summarize",
+      "typeVersion": 1.1,
+      "position": [
+        816,
+        -96
+      ],
+      "id": "99b19e65-3232-4608-a7ff-9308eba2e672",
+      "name": "Summarize"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Summarize",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summarize": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "0c75ec22-bbfe-41e9-b87a-e625bb587665",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "22cc1330c15d56e1f5f99b6945ea04387e25494abb9a83cb20d119e98fad0381"
+  },
+  "id": "w7tGCD2yPoeddtg6",
+  "tags": []
+}
